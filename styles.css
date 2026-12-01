@@ -2391,6 +2391,7 @@ a:focus-visible {
     display: block;
     height: auto;
     min-height: 100dvh;
+    padding-bottom: calc(244px + env(safe-area-inset-bottom));
   }
 
   #topbar {
@@ -2628,16 +2629,24 @@ a:focus-visible {
   }
 
   #scrubber-dock {
-    position: relative;
-    bottom: auto;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 70;
     display: grid;
     grid-template-areas:
       "play step"
       "timeline timeline";
     grid-template-columns: minmax(0, 1fr) auto;
+    max-height: 42dvh;
     min-height: 0;
-    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
-    gap: 10px 12px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    gap: 5px 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 -12px 30px rgba(50, 43, 33, 0.14);
+    backdrop-filter: blur(12px);
   }
 
   .playback-controls {
@@ -2653,41 +2662,64 @@ a:focus-visible {
   .timeline-stack {
     grid-area: timeline;
     width: 100%;
+    gap: 0;
   }
 
   .genealogy-axis {
-    padding: 0 0 10px;
+    padding: 0 0 4px;
+  }
+
+  .timeline-axis-head {
+    margin-bottom: 0;
   }
 
   .timeline-axis-head strong {
-    font-size: 13px;
+    font-size: 11px;
   }
 
   .family-axis-row {
     grid-template-columns: 82px minmax(0, 1fr);
-    min-height: 23px;
+    min-height: 16px;
   }
 
   .family-axis-name {
-    font-size: 10px;
+    font-size: 9pt;
   }
 
   .family-axis-dates {
-    display: block;
+    display: none;
+  }
+
+  .family-axis-lane {
+    height: 13px;
+  }
+
+  .family-life-bar {
+    top: 4px;
+    height: 4px;
+  }
+
+  .family-life-bar.is-living {
+    top: 3px;
+    height: 6px;
+  }
+
+  .family-uncertain-node {
     top: 2px;
-    padding-inline: 3px;
-    font-size: 9px;
+    width: 7px;
+    height: 7px;
   }
 
   .scrubber-main {
     margin-left: 0;
-    padding-top: 29px;
+    padding-top: 20px;
   }
 
   #year-bubble {
     top: 0;
     max-width: 100%;
-    font-size: 12px;
+    padding: 2px 7px;
+    font-size: 10px;
   }
 
   #timeline-track,
@@ -2695,24 +2727,36 @@ a:focus-visible {
     margin-inline: 0;
   }
 
+  #timeline-track {
+    height: 30px;
+  }
+
+  #year-slider {
+    height: 30px;
+  }
+
+  #year-axis {
+    height: 14px;
+  }
+
   .axis-label,
   .axis-label:nth-child(even) {
     display: block;
-    font-size: 10px;
+    font-size: 9px;
   }
 
   .timeline-tick {
     top: 0;
     width: 20px;
-    height: 34px;
+    height: 30px;
   }
 
   .timeline-tick::before {
-    margin-top: 14px;
+    margin-top: 12px;
   }
 
   .timeline-tick.is-active::before {
-    margin-top: 12px;
+    margin-top: 10px;
   }
 
   .round-button {
@@ -2769,7 +2813,7 @@ a:focus-visible {
   }
 
   #toast {
-    bottom: calc(18px + env(safe-area-inset-bottom));
+    bottom: calc(224px + env(safe-area-inset-bottom));
   }
 }
 
