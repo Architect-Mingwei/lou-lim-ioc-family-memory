@@ -5,7 +5,6 @@ window.GARDEN_ATLAS = {
   maxYear: 2025,
   defaultYear: 1925,
   baseMap: {
-    image: "macau-fixed-base",
     title: "澳門半島地形圖",
     note: "全時段共用一幅多級地形底圖；每次僅顯示該時期對應園界與事件點位。邊界為研究疊合，不作測繪引用。",
     bounds: [113.510, 22.180, 113.600, 22.223],
