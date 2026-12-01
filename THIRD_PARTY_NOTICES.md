@@ -13,11 +13,11 @@ Campus and building outlines, parcel geometry and geocoded locations derive from
 
 ## Esri World Topographic Map
 
-The live terrain base map is loaded from Esri World Topographic Map and displayed with the attribution:
+The live terrain base map is loaded directly from Esri World Topographic Map and displayed with the attribution:
 
 > Tiles © Esri — Esri, DeLorme, NAVTEQ
 
-Use of the remote tiles remains subject to Esri's applicable terms.
+The repository does not store or redistribute Esri map tiles. Use of the remote tiles remains subject to Esri's applicable terms.
 
 ## Zhou et al. (2026), Figure 6
 
