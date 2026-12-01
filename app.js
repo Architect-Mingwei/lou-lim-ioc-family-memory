@@ -419,16 +419,11 @@
     syncLeafletLayers();
 
     if (state.mapMode === "macau") {
-      const mapPath = `assets/${data.baseMap.image}.webp`;
       const mapLabel = data.baseMap.title;
       dom.baseMap.alt = tf("{mapTitle}。{mapNote}", {
         mapTitle: mapLabel,
         mapNote: data.baseMap.note
       });
-      if (!dom.baseMap.src.endsWith(data.baseMap.image + ".webp")) {
-        dom.baseMap.src = mapPath;
-        dom.baseMap.addEventListener("load", fitMapCanvas, { once: true });
-      }
     }
 
     renderEvent(event);
