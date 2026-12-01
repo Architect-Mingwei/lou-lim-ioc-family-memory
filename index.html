@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="《一座園林的家族記憶：譜牒視野下盧廉若公園的建構、流散與存續（1870–2025）》互動時序圖。">
+  <meta name="theme-color" content="#f1ebdf">
+  <title>一座園林的家族記憶：譜牒視野下盧廉若公園的建構、流散與存續（1870–2025）</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#map-viewport">跳到主圖</a>
+  <div id="atlas-shell">
+    <header id="topbar">
+      <a class="brand" href="index.html" aria-label="回到《一座園林的家族記憶》首頁">
+        <span class="brand-seal" aria-hidden="true">盧</span>
+        <span class="brand-copy">
+          <strong>一座園林的家族記憶</strong>
+          <span>譜牒視野下盧廉若公園的建構、流散與存續（1870–2025）</span>
+        </span>
+      </a>
+
+      <div class="top-actions" role="toolbar" aria-label="圖譜控制">
+        <label class="language-control" data-i18n-skip>
+          <span class="sr-only" id="language-label">語言</span>
+          <select id="locale-select" aria-label="選擇語言">
+            <option value="tc" selected>繁</option>
+            <option value="sc">简</option>
+            <option value="en">EN</option>
+          </select>
+        </label>
+        <button class="action-button" id="act-layers" type="button" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.8 10 3l7 3.8-7 3.8L3 6.8Zm0 5.7 7 3.8 7-3.8M3 9.6l7 3.8 7-3.8M3 12.4l7 3.8 7-3.8"/></svg>
+          圖層
+        </button>
+        <button class="action-button" id="act-genealogy" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="4" r="2.2"/><circle cx="5" cy="15.5" r="2.2"/><circle cx="15" cy="15.5" r="2.2"/><path d="M10 6.2v4.2M5 13.3v-2.7h10v2.7"/></svg>
+          譜系
+        </button>
+        <button class="action-button" id="act-sources" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h7l3 3v10H5zM12 3.5v3h3M7.5 10h5M7.5 13h5"/></svg>
+          來源
+        </button>
+        <button class="action-button accent" id="act-share" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.2 9.1 12.8 6M7.2 10.9l5.6 3.1"/><circle cx="5" cy="10" r="2.2"/><circle cx="14.8" cy="5" r="2.2"/><circle cx="14.8" cy="15" r="2.2"/></svg>
+          分享
+        </button>
+      </div>
+
+      <div class="layer-popover" id="layer-popover" hidden>
+        <div class="popover-heading">地圖圖層</div>
+        <label class="layer-row"><input id="layer-markers" type="checkbox" checked><span>事件點位</span><kbd>1</kbd></label>
+        <label class="layer-row"><input id="layer-labels" type="checkbox" checked><span>地點名稱</span><kbd>2</kbd></label>
+        <label class="layer-row"><input id="layer-boundary" type="checkbox" checked><span>時期園界</span><kbd>3</kbd></label>
+      </div>
+    </header>
+
+    <main id="workspace">
+      <section id="map-viewport" aria-label="盧廉若公園互動地形圖">
+        <div id="map-stage" aria-label="可縮放和拖動的澳門半島地形圖">
+          <div id="map-canvas">
+            <div id="leaflet-map" aria-label="可縮放與拖動的地形圖"></div>
+            <img id="base-map" src="assets/macau-fixed-base.webp" alt="澳門半島地形圖">
+            <div class="map-wash" aria-hidden="true"></div>
+            <svg id="map-boundary-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+              <polygon id="map-boundary-full"></polygon>
+              <polygon id="map-boundary-current"></polygon>
+              <g id="map-site-labels">
+                <text id="map-boundary-label-full">宅園範圍（推定）</text>
+                <text id="map-boundary-label-current">現園邊界</text>
+              </g>
+            </svg>
+            <div id="hotspots" aria-live="polite"></div>
+            <div id="regional-map" hidden>
+              <img id="regional-base-image" src="assets/lingnan-fixed-base.webp" alt="嶺南與港澳固定地理底圖">
+              <svg id="regional-svg" viewBox="0 0 1000 1000" role="img" aria-label="盧氏家族在嶺南與港澳的活動地點示意">
+                <defs>
+                  <pattern id="region-grid" width="46" height="46" patternUnits="userSpaceOnUse">
+                    <path d="M46 0H0V46" fill="none" stroke="rgba(58,69,59,.08)" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="1000" height="1000" fill="url(#region-grid)" class="region-grid" />
+                <g id="region-routes"></g>
+                <g id="region-nodes"></g>
+              </svg>
+              <span class="region-caption">親緣、修譜與教育網絡 · 空間關係示意</span>
+            </div>
+            <a class="map-credit" href="https://www.esri.com/" target="_blank" rel="noopener">Tiles © Esri — Esri, DeLorme, NAVTEQ</a>
+            <button id="boundary-overlay" type="button" aria-label="查看史料總平面">
+              <svg viewBox="0 0 210 145" role="img" aria-label="1925宅園範圍與2025公園範圍示意">
+                <polygon id="boundary-full" points="" />
+                <polygon id="boundary-current" points="" />
+                <text id="boundary-overlay-label-full" x="12" y="20">推定宅園範圍</text>
+                <text id="boundary-overlay-label-current" x="12" y="136">現園邊界</text>
+              </svg>
+            </button>
+          </div>
+
+          <div id="map-search" role="search">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="m12.2 12.2 4 4"/></svg>
+            <input id="search-input" type="search" autocomplete="off" placeholder="搜人物、園景、產權或年份" aria-label="搜索人物、園景、產權或年份">
+            <kbd>/</kbd>
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+
+          <div class="map-period-card">
+            <span id="map-period-kicker">1904—1926</span>
+            <strong id="map-period-title">營建與鼎盛</strong>
+            <span id="map-period-note">澳門半島地形圖</span>
+          </div>
+
+          <nav id="map-legend" aria-label="事件類別圖例">
+            <button type="button" data-category="family"><i></i>家族與譜牒</button>
+            <button type="button" data-category="garden"><i></i>園景營建</button>
+            <button type="button" data-category="property"><i></i>產權與使用</button>
+            <button type="button" data-category="heritage"><i></i>遺產化</button>
+            <span class="legend-note">點位位置示意</span>
+          </nav>
+
+          <div id="map-tools" hidden>
+            <button id="act-zoom-in" type="button" aria-label="放大地圖">+</button>
+            <output id="zoom-label" aria-live="polite">100%</output>
+            <button id="act-zoom-out" type="button" aria-label="縮小地圖">−</button>
+            <button id="act-reset-map" type="button" aria-label="復位地圖" title="復位地圖">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8V4h4M12 4h4v4M16 12v4h-4M8 16H4v-4"/><circle cx="10" cy="10" r="2"/></svg>
+            </button>
+          </div>
+
+          <div id="map-mode-switch" role="group" aria-label="地圖範圍">
+            <button type="button" data-map-mode="macau" aria-pressed="true">澳門全圖</button>
+            <button type="button" data-map-mode="region" aria-pressed="false">嶺南家族網絡</button>
+          </div>
+
+          <div id="map-event-balloon" hidden role="dialog" aria-live="polite">
+            <button id="balloon-close" type="button" aria-label="關閉浮簽">×</button>
+            <span id="balloon-year"></span>
+            <strong id="balloon-title"></strong>
+            <span id="balloon-place"></span>
+            <p id="balloon-summary"></p>
+          </div>
+
+          <div id="gesture-guide">固定展陳視野 · 年份切換園界與點位 · ← → 逐事件 · 空格播放</div>
+          <button id="act-toggle-pane" type="button" aria-expanded="true">收起編年</button>
+        </div>
+      </section>
+
+      <aside id="chronicle-pane" aria-label="時期與事件詳情">
+        <div class="chronicle-top">
+          <span id="period-label" class="period-label">1904—1926</span>
+          <h1 id="period-title">營建與鼎盛</h1>
+          <p id="period-argument"></p>
+        </div>
+
+        <article id="event-detail" class="event-detail">
+          <div class="event-meta">
+            <span id="event-year" class="event-year">1925</span>
+            <span id="event-category" class="category-chip"></span>
+            <span id="event-evidence" class="evidence-chip"></span>
+          </div>
+          <h2 id="event-title">娛園全部建造完成</h2>
+          <p id="event-summary"></p>
+          <dl class="event-facts">
+            <div><dt>關聯人物</dt><dd id="event-person"></dd></div>
+            <div><dt>空間節點</dt><dd id="event-place"></dd></div>
+            <div><dt>資料依據</dt><dd id="event-source"></dd></div>
+          </dl>
+          <a id="event-source-link" class="source-inline" href="#" target="_blank" rel="noopener">查看出處 ↗</a>
+        </article>
+
+        <section class="family-peek" aria-labelledby="family-peek-title">
+          <div class="section-heading">
+            <h2 id="family-peek-title">此年在世人物</h2>
+            <button id="act-open-family" type="button">完整譜系</button>
+          </div>
+          <div class="family-chain" id="family-chain"></div>
+        </section>
+
+        <section class="upcoming" aria-labelledby="upcoming-title">
+          <div class="section-heading">
+            <h2 id="upcoming-title">本時期事件</h2>
+            <span id="event-count"></span>
+          </div>
+          <ol id="event-list"></ol>
+        </section>
+
+        <footer class="chronicle-note">
+          <strong>讀圖說明</strong>
+          <p>全時段共用一幅澳門半島底圖；年份只切換園界與事件點位。空間疊合為關係示意，不是測繪成果。</p>
+        </footer>
+      </aside>
+    </main>
+
+    <footer id="scrubber-dock" aria-label="盧園家族與園景時間軸">
+      <div class="playback-controls">
+        <button id="act-play" class="round-button" type="button" aria-label="播放" aria-pressed="false">
+          <svg id="play-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 4 9 6-9 6z"/></svg>
+        </button>
+        <button id="act-speed" type="button" class="speed-button" aria-label="播放速度 0.5 倍">0.5×</button>
+      </div>
+
+      <div class="timeline-stack">
+        <section class="genealogy-axis" aria-labelledby="family-axis-title">
+          <div class="timeline-axis-head">
+            <strong id="family-axis-title">盧氏譜系主線</strong>
+            <span>生卒年已知者以生命區間表示；待考者只標修譜或生活節點</span>
+          </div>
+          <div id="family-timeline" class="family-timeline"></div>
+        </section>
+        <div class="scrubber-main">
+          <div id="year-bubble">
+            <span id="year-bubble-text">1925年 · 娛園全部建造完成</span>
+          </div>
+          <div id="timeline-track">
+            <div id="period-bands"></div>
+            <div id="event-ticks"></div>
+            <div id="timeline-progress"></div>
+            <div id="timeline-thumb" aria-hidden="true"></div>
+            <input id="year-slider" type="range" min="1870" max="2025" value="1925" step="1" aria-label="年份滑塊">
+          </div>
+          <div id="year-axis" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="step-controls">
+        <button id="act-prev" type="button" aria-label="上一事件">‹</button>
+        <label class="year-entry">
+          <span class="sr-only">輸入年份</span>
+          <input id="year-input" type="number" min="1870" max="2025" value="1925" inputmode="numeric" aria-label="輸入年份">
+          <span>年</span>
+        </label>
+        <button id="act-next" type="button" aria-label="下一事件">›</button>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="family-dialog" class="app-dialog">
+    <form method="dialog" class="dialog-head">
+      <div>
+        <span>族譜依據</span>
+        <h2>盧氏父系主線與關鍵同輩</h2>
+      </div>
+      <button type="submit" aria-label="關閉譜系">×</button>
+    </form>
+    <div class="genealogy-tree" id="genealogy-tree"></div>
+    <p class="dialog-footnote">譜中可見盧廉若名諱“鴻翔”、世次二十一世。生卒待考者不補擬，佚名諸子不據排行造名。</p>
+  </dialog>
+
+  <dialog id="sources-dialog" class="app-dialog wide-dialog">
+    <form method="dialog" class="dialog-head">
+      <div>
+        <span>證據與授權</span>
+        <h2>資料依據</h2>
+      </div>
+      <button type="submit" aria-label="關閉來源">×</button>
+    </form>
+    <div class="source-notes">
+      <p><strong>總平面：</strong>私園／公共園林兩期重繪平面見 Zhou et al. (2026), Fig. 6，CC BY 4.0。公開版不轉載未獲明確公開授權的出版物附圖，也不把示意圖作為同一時期實測圖使用。</p>
+      <p><strong>空間邊界：</strong>圖中點位和色塊用於解釋人物、事件與空間的關係。1967年工程準照第106號附圖仍未取得，內部布局與精確邊界存在不確定性。</p>
+    </div>
+    <ol id="source-list" class="source-list"></ol>
+  </dialog>
+
+  <dialog id="plan-dialog" class="app-dialog wide-dialog plan-dialog">
+    <form method="dialog" class="dialog-head">
+      <div>
+        <span>史料總平面</span>
+        <h2 id="plan-dialog-title">1960年代盧廉若花園布局</h2>
+      </div>
+      <button type="submit" aria-label="關閉總平面">×</button>
+    </form>
+    <figure class="plan-dialog-figure">
+      <img id="plan-dialog-image" src="assets/plan-1925.webp" alt="盧廉若花園研究重繪總平面">
+      <figcaption id="plan-dialog-caption"></figcaption>
+    </figure>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
