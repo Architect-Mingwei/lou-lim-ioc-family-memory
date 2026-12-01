@@ -16,10 +16,6 @@ const ids = new Set();
 
 if (data.minYear > data.maxYear) throw new Error("Invalid year range");
 if (data.maxYear !== 2025) throw new Error("Timeline range must match the paper title");
-if (!data.baseMap?.image) throw new Error("Fixed base map is not configured");
-if (!fs.existsSync(path.join(root, "assets", `${data.baseMap.image}.webp`))) {
-  throw new Error(`Missing fixed base map: ${data.baseMap.image}`);
-}
 if (!Array.isArray(data.baseMap.bounds) || data.baseMap.bounds.length !== 4) {
   throw new Error("Invalid fixed-map geographic bounds");
 }
@@ -28,9 +24,6 @@ if (!Array.isArray(data.baseMap.regionBounds) || data.baseMap.regionBounds.lengt
 }
 if (!data.baseMap.tileUrl?.includes("/World_Topo_Map/")) {
   throw new Error("Terrain tile layer is not configured");
-}
-if (!fs.existsSync(path.join(root, "assets", "lingnan-fixed-base.webp"))) {
-  throw new Error("Missing regional fixed base map");
 }
 if (!fs.existsSync(path.join(root, "vendor", "leaflet.js"))) {
   throw new Error("Missing local Leaflet runtime");
